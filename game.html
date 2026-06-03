@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Arcade - Ultimate RPS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        :root {
+            --bg-neon: #121214;
+            --cabinet-bg: #252633;
+            --screen-bg: #2e3040;
+            --text-color: #ffffff;
+            --accent-neon: #00ffcc;
+            --btn-red: #ff3e6c;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Press Start 2P', monospace;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-neon);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .audio-notice {
+            background: #333;
+            border: 2px dashed #666;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 0.6rem;
+            text-align: center;
+            max-width: 650px;
+            width: 100%;
+            color: #bbb;
+        }
+
+        .arcade-cabinet {
+            background-color: var(--cabinet-bg);
+            border: 8px solid #3d3f52;
+            padding: 30px;
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 0px #000;
+            border-radius: 12px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--accent-neon);
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 0px #000;
+        }
+
+        .vol-container {
+            background: #1a1a24;
+            padding: 10px;
+            border: 3px solid #000;
+            margin-bottom: 20px;
+            font-size: 0.55rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .vol-slider {
+            width: 60%;
+            cursor: pointer;
+            accent-color: var(--accent-neon);
+        }
+
+        .mode-tabs {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background: #111;
+            border: 3px solid #555;
+            color: #888;
+            padding: 10px 5px;
+            font-size: 0.55rem;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .tab-btn.active {
+            border-color: var(--accent-neon);
+            color: var(--accent-neon);
+            background: #000;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #000;
+            padding: 12px;
+            border: 4px solid #444;
+            font-size: 0.65rem;
+            margin-bottom: 20px;
+        }
+
+        .timer-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #ffff00;
+        }
+
+        .timer-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .battle-stage {
+            background-color: var(--screen-bg);
+            border: 6px solid #000;
+            padding: 20px 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-radius: 6px;
+        }
+
+        .player-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.7rem;
+            width: 45%;
+        }
+
+        .hand-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+        }
+
+        .hand-render {
+            width: 140px;
+            height: 140px;
+            object-fit: contain;
+            background-color: #fff;
+            border: 4px solid #000;
+            border-radius: 4px;
+            padding: 5px;
+            image-rendering: pixelated;
+        }
+
+        .blind-shield {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #111;
+            border: 4px solid #000;
+            color: #ff00ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.5rem;
+            text-align: center;
+            border-radius: 4px;
+            display: none;
+        }
+
+        #status-feed {
+            font-size: 0.65rem;
+            color: #ffff00;
+            margin: 15px 0;
+            min-height: 40px;
+            line-height: 1.6;
+        }
+
+        .gameplay-controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .arcade-btn {
+            background-color: var(--btn-orange);
+            border: none;
+            border-bottom: 6px solid #b31c40;
+            border-right: 4px solid #b31c40;
+            color: white;
+            padding: 15px 5px;
+            font-size: 0.6rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0px #000;
+            transition: all 0.05s ease;
+            text-transform: uppercase;
+            flex: 1;
+        }
+
+        .arcade-btn:active {
+            transform: translateY(4px);
+            border-bottom: 2px solid #b31c40;
+            box-shadow: 0 1px 0px #000;
+        }
+
+        .blue-btn { background-color: #3182ce; border-bottom-color: #2b6cb0; border-right-color: #2b6cb0; }
+        .green-btn { background-color: #38a169; border-bottom-color: #2f855a; border-right-color: #2f855a; }
+        .orange-btn { background-color: #dd6b20; border-bottom-color: #c05621; border-right-color: #c05621; }
+
+        .keyboard-guide {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px dashed #555;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 0.45rem;
+            line-height: 1.8;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="game-track" src="8bitmusic.mp3" loop></audio>
+
+    <div class="audio-notice">
+        arcade edition by kaizer 
+    </div>
+
+    <div class="arcade-cabinet">
+        <h1>ROCK PAPER SCISSOR GAME </h1>
+
+        <div class="vol-container">
+            <span>VOLUME:</span>
+            <input type="range" id="vol-slider" class="vol-slider" min="0" max="1" step="0.1" value="0.5" oninput="adjustVolume()">
+        </div>
+
+        <div class="mode-tabs">
+            <button id="tab-c3" class="tab-btn active" onclick="setMode('classic3')">BEST OF 3</button>
+            <button id="tab-c5" class="tab-btn" onclick="setMode('classic5')">BEST OF 5</button>
+            <button id="tab-timer" class="tab-btn" onclick="setMode('timer')">150S TIMER</button>
+            <button id="tab-2p" class="tab-btn" onclick="setMode('2player')">2 PLAYER</button>
+        </div>
+
+        <div class="hud-row">
+            <div>P1:<span id="p1-score" style="color:#00ffcc;">0</span></div>
+            <div id="timer-display" class="timer-badge" style="display: none;">
+                <img class="timer-icon" src="Screenshot 2026-05-29 221041.png" alt="clock">
+                <span id="timer-count">150</span>S
+            </div>
+            <div id="rule-display">FIRST TO 2</div>
+            <div><span id="p2-label">CPU</span>:<span id="p2-score" style="color:#ff00ff;">0</span></div>
+        </div>
+
+        <div class="battle-stage">
+            <div class="player-slot">
+                <span>P1 (YOU)</span>
+                <div class="hand-container">
+                    <img id="p1-hand-img" class="hand-render" src="Screenshot 2026-05-29 215323.png" alt="P1 Move">
+                    <div id="p1-blind-shield" class="blind-shield">READY<br>LOCKED</div>
+                </div>
+            </div>
+            <div class="player-slot">
+                <span id="p2-arena-title">CPU</span>
+                <div class="hand-container">
+                    <img id="p2-hand-img" class="hand-render" src="Screenshot 2026-05-29 215323.png" alt="P2 Move">
+                    <div id="p2-blind-shield" class="blind-shield">READY<br>LOCKED</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="status-feed">CHOOSE MOVE TO BEGIN!</div>
+
+        <div id="p1-action-row" class="gameplay-controls">
+            <button class="arcade-btn blue-btn" onclick="userMove1P('rock')">ROCK</button>
+            <button class="arcade-btn green-btn" onclick="userMove1P('paper')">PAPER</button>
+            <button class="arcade-btn orange-btn" onclick="userMove1P('scissors')">SCISSORS</button>
+        </div>
+
+        <div id="controls-guide-box" class="keyboard-guide" style="display: none;">
+            <span style="color: var(--accent-neon);">[KEYBOARD CONTROLS]</span><br>
+            <strong>PLAYER 1:</strong> A = Rock | S = Paper | D = Scissors<br>
+            <strong>PLAYER 2:</strong> J = Rock | K = Paper | L = Scissors
+        </div>
+
+        <button class="arcade-btn" style="margin-top:20px; width:100%; font-size:0.5rem; padding:10px; background-color:#555; border-color:#333;" onclick="resetEntireMatch()">RESET MATCH</button>
+    </div>
+
+    <script>
+        // FIXED AND VERIFIED: Paper and Scissors mapping corrected perfectly.
+        const fileMap = {
+            rock: 'Screenshot 2026-05-29 215323.png',     
+            paper: 'Screenshot 2026-05-29 215328.png',     
+            scissors: 'Screenshot 2026-05-29 215332.png'  
+        };
+
+        let currentMode = "classic3"; 
+        let p1Points = 0;
+        let p2Points = 0;
+        let targetLimit = 2; 
+        let timeRemaining = 150;
+        let timeEngine = null;
+        let musicStarted = false;
+
+        let p1SelectedMove = null;
+        let p2SelectedMove = null;
+
+        const soundtrack = document.getElementById('game-track');
+        let audioCtx = null;
+
+        // SYNTHESIZED RETRO BLIP SOUND GENERATOR
+        function playBlipSound(frequency = 600, duration = 0.1, type = "square") {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                osc.type = type; 
+                osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+                
+                // Set sound effect volume based on background track volume setting
+                const targetVol = soundtrack.volume * 0.4;
+                gainNode.gain.setValueAtTime(targetVol, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio blip blocked or unsupported.");
+            }
+        }
+
+        function startMusic() {
+            if (!musicStarted) {
+                soundtrack.volume = document.getElementById('vol-slider').value;
+                soundtrack.play().catch(() => console.log("Audio waiting for loop activation."));
+                musicStarted = true;
+            }
+        }
+
+        function adjustVolume() {
+            soundtrack.volume = document.getElementById('vol-slider').value;
+        }
+
+        function setMode(modeType) {
+            playBlipSound(400, 0.15, "triangle"); // Mode swap tone
+            startMusic();
+            currentMode = modeType;
+            
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if(modeType === 'classic3') document.getElementById('tab-c3').classList.add('active');
+            if(modeType === 'classic5') document.getElementById('tab-c5').classList.add('active');
+            if(modeType === 'timer') document.getElementById('tab-timer').classList.add('active');
+            if(modeType === '2player') document.getElementById('tab-2p').classList.add('active');
+
+            resetEntireMatch();
+        }
+
+        function resetEntireMatch() {
+            p1Points = 0;
+            p2Points = 0;
+            p1SelectedMove = null;
+            p2SelectedMove = null;
+            clearInterval(timeEngine);
+
+            document.getElementById('p1-score').textContent = "0";
+            document.getElementById('p2-score').textContent = "0";
+            
+            document.getElementById('p1-hand-img').src = fileMap.rock;
+            document.getElementById('p2-hand-img').src = fileMap.rock;
+            
+            document.getElementById('p1-blind-shield').style.display = "none";
+            document.getElementById('p2-blind-shield').style.display = "none";
+
+            if (currentMode === 'classic3' || currentMode === 'classic5') {
+                targetLimit = currentMode === 'classic3' ? 2 : 3;
+                document.getElementById('rule-display').textContent = `FIRST TO ${targetLimit}`;
+                document.getElementById('timer-display').style.display = "none";
+                document.getElementById('p2-label').textContent = "CPU";
+                document.getElementById('p2-arena-title').textContent = "CPU";
+                document.getElementById('p1-action-row').style.display = "flex";
+                document.getElementById('controls-guide-box').style.display = "none";
+                document.getElementById('status-feed').innerHTML = "CLASSIC MODE ENGAGED.<br>CHOOSE MOVE!";
+            } 
+            else if (currentMode === 'timer') {
+                timeRemaining = 150;
+                document.getElementById('rule-display').textContent = "TIME RUSH";
+                document.getElementById('timer-count').textContent = timeRemaining;
+                document.getElementById('timer-display').style.display = "flex";
+                document.getElementById('p2-label').textContent = "CPU";
+                document.getElementById('p2-arena-title').textContent = "CPU";
+                document.getElementById('p1-action-row').style.display = "flex";
+                document.getElementById('controls-guide-box').style.display = "none";
+                document.getElementById('status-feed').innerHTML = "TIMER MODE ENGAGED.<br>CHOOSE MOVE!";
+
+                timeEngine = setInterval(() => {
+                    timeRemaining--;
+                    document.getElementById('timer-count').textContent = timeRemaining;
+                    if (timeRemaining <= 0) {
+                        clearInterval(timeEngine);
+                        evaluateMatchEnd(true);
+                    }
+                }, 1000);
+            } 
+            else if (currentMode === '2player') {
+                document.getElementById('rule-display').textContent = "MULTIPLAYER";
+                document.getElementById('timer-display').style.display = "none";
+                document.getElementById('p2-label').textContent = "P2";
+                document.getElementById('p2-arena-title').textContent = "P2";
+                document.getElementById('p1-action-row').style.display = "none";
+                document.getElementById('controls-guide-box').style.display = "block";
+                document.getElementById('status-feed').innerHTML = "2-PLAYER ENGAGED.<br>USE KEYBOARD CONTROLS TO FIGHT!";
+            }
+        }
+
+        function userMove1P(playerSelection) {
+            playBlipSound(800, 0.08, "square"); // Gameplay selection tone
+            startMusic();
+            if (currentMode === "timer" && timeRemaining <= 0) return;
+
+            const choices = ['rock', 'paper', 'scissors'];
+            const cpuSelection = choices[Math.floor(Math.random() * choices.length)];
+
+            document.getElementById('p1-hand-img').src = fileMap[playerSelection];
+            document.getElementById('p2-hand-img').src = fileMap[cpuSelection];
+
+            resolveBattleLogic(playerSelection, cpuSelection);
+        }
+
+        window.addEventListener('keydown', function(e) {
+            if (currentMode !== "2player") return;
+            startMusic();
+
+            const key = e.key.toLowerCase();
+
+            // P1 Action Registers
+            if (key === 'a') { p1SelectedMove = 'rock'; playBlipSound(700, 0.05, "square"); document.getElementById('p1-blind-shield').style.display = "flex"; }
+            if (key === 's') { p1SelectedMove = 'paper'; playBlipSound(700, 0.05, "square"); document.getElementById('p1-blind-shield').style.display = "flex"; }
+            if (key === 'd') { p1SelectedMove = 'scissors'; playBlipSound(700, 0.05, "square"); document.getElementById('p1-blind-shield').style.display = "flex"; }
+
+            // P2 Action Registers
+            if (key === 'j') { p2SelectedMove = 'rock'; playBlipSound(900, 0.05, "square"); document.getElementById('p2-blind-shield').style.display = "flex"; }
+            if (key === 'k') { p2SelectedMove = 'paper'; playBlipSound(900, 0.05, "square"); document.getElementById('p2-blind-shield').style.display = "flex"; }
+            if (key === 'l') { p2SelectedMove = 'scissors'; playBlipSound(900, 0.05, "square"); document.getElementById('p2-blind-shield').style.display = "flex"; }
+
+            if (p1SelectedMove && !p2SelectedMove) {
+                document.getElementById('status-feed').innerHTML = "P1 READY!<br>AWAITING P2 KEY INPUT...";
+            } else if (!p1SelectedMove && p2SelectedMove) {
+                document.getElementById('status-feed').innerHTML = "P2 READY!<br>AWAITING P1 KEY INPUT...";
+            }
+
+            if (p1SelectedMove && p2SelectedMove) {
+                playBlipSound(1100, 0.15, "square"); // Clash reveal tone
+                document.getElementById('p1-blind-shield').style.display = "none";
+                document.getElementById('p2-blind-shield').style.display = "none";
+
+                document.getElementById('p1-hand-img').src = fileMap[p1SelectedMove];
+                document.getElementById('p2-hand-img').src = fileMap[p2SelectedMove];
+
+                resolveBattleLogic(p1SelectedMove, p2SelectedMove);
+
+                p1SelectedMove = null;
+                p2SelectedMove = null;
+            }
+        });
+
+        function resolveBattleLogic(p1Move, p2Move) {
+            let message = "";
+            
+            if (p1Move === p2Move) {
+                message = "DRAW ENCOUNTER!<br>SHOOT AGAIN";
+            } else if (
+                (p1Move === 'rock' && p2Move === 'scissors') ||
+                (p1Move === 'paper' && p2Move === 'rock') ||
+                (p1Move === 'scissors' && p2Move === 'paper')
+            ) {
+                p1Points++;
+                message = currentMode === "2player" ? "PLAYER 1 WINS ROUND!<br>CRITICAL HIT" : "PLAYER WINS ROUND!<br>CRITICAL HIT";
+            } else {
+                p2Points++;
+                message = currentMode === "2player" ? "PLAYER 2 WINS ROUND!<br>SYSTEM DAMAGE" : "CPU WINS ROUND!<br>SYSTEM DAMAGE";
+            }
+
+            document.getElementById('p1-score').textContent = p1Points;
+            document.getElementById('p2-score').textContent = p2Points;
+            document.getElementById('status-feed').innerHTML = message;
+
+            evaluateMatchEnd(false);
+        }
+
+        function evaluateMatchEnd(timeOutOccurred) {
+            if (currentMode === "classic3" || currentMode === "classic5") {
+                if (p1Points === targetLimit) {
+                    playBlipSound(1200, 0.4, "triangle");
+                    alert("MATCH OVER: PLAYER 1 WINS THE COMPETITION! 🎉");
+                    resetEntireMatch();
+                } else if (p2Points === targetLimit) {
+                    playBlipSound(200, 0.4, "sawtooth");
+                    alert("MATCH OVER: OPPONENT WINS THE COMPETITION! 🤖");
+                    resetEntireMatch();
+                }
+            } else if (currentMode === "timer" && timeOutOccurred) {
+                if (p1Points > p2Points) {
+                    alert(`TIME OUT! PLAYER 1 WINS BY ${p1Points - p2Points} POINTS!`);
+                } else if (p2Points > p1Points) {
+                    alert(`TIME OUT! CPU WINS BY ${p2Points - p1Points} POINTS!`);
+                } else {
+                    alert("TIME OUT! THE MATCH IS A TIE MATCH!");
+                }
+                resetEntireMatch();
+            }
+        }
+    </script>
+</body>
+</html>
